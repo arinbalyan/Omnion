@@ -1,8 +1,11 @@
 import mongoose from 'mongoose';
 
-const MONGODB_URI = process.env.MONGODB_URI!;
+const MONGODB_URI = process.env.MONGODB_URI || '';
 
-if (!MONGODB_URI) {
+// Skip connection check during build time
+const isBuildTime = process.env.NODE_ENV === 'production' && !MONGODB_URI;
+
+if (!MONGODB_URI && !isBuildTime) {
   throw new Error('Please define the MONGODB_URI environment variable');
 }
 
@@ -23,6 +26,11 @@ if (!global.mongoose) {
 }
 
 async function connectDB(): Promise<typeof mongoose> {
+  // Skip during build time if no URI
+  if (!MONGODB_URI) {
+    return mongoose;
+  }
+
   if (cached.conn) {
     return cached.conn;
   }

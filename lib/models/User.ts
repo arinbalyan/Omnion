@@ -29,8 +29,6 @@ const userSchema = new Schema<IUserDocument>(
   }
 );
 
-userSchema.index({ email: 1 });
-
 const User = (mongoose.models.User as Model<IUserDocument>) || 
   mongoose.model<IUserDocument>('User', userSchema);
 
