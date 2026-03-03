@@ -1,13 +1,10 @@
-import { clearAuthCookie, createAuthResponse } from '@/lib/auth';
+import { clearAuthCookie } from '@/lib/auth';
+import { handleApiError } from '@/lib/api-utils';
 
 export async function POST() {
   try {
     return clearAuthCookie();
   } catch (error) {
-    console.error('Logout error:', error);
-    return createAuthResponse(
-      { error: 'Internal server error' },
-      500
-    );
+    return handleApiError(error);
   }
 }

@@ -2,36 +2,31 @@ import { NextRequest } from 'next/server';
 import bcrypt from 'bcryptjs';
 import connectDB from '@/lib/db';
 import User from '@/lib/models/User';
-import { createToken, setAuthCookie, createAuthResponse } from '@/lib/auth';
+import { createToken, setAuthCookie } from '@/lib/auth';
+import { registerSchema } from '@/lib/validations';
+import { handleApiError, errorResponse, successResponse } from '@/lib/api-utils';
 
 export async function POST(request: NextRequest) {
   try {
-    const { name, email, password } = await request.json();
-
-    // Validation
-    if (!name || !email || !password) {
-      return createAuthResponse(
-        { error: 'Name, email, and password are required' },
-        400
-      );
+    // Parse and validate request body
+    const body = await request.json();
+    const validation = registerSchema.safeParse(body);
+    
+    if (!validation.success) {
+      const errorMessage = validation.error.issues
+        .map((e: { message: string }) => e.message)
+        .join(', ');
+      return errorResponse(errorMessage, 400);
     }
 
-    if (password.length < 6) {
-      return createAuthResponse(
-        { error: 'Password must be at least 6 characters' },
-        400
-      );
-    }
+    const { name, email, password } = validation.data;
 
     await connectDB();
 
     // Check if user exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return createAuthResponse(
-        { error: 'Email already registered' },
-        400
-      );
+      return errorResponse('Email already registered', 400);
     }
 
     // Hash password
@@ -52,10 +47,6 @@ export async function POST(request: NextRequest) {
 
     return setAuthCookie(token);
   } catch (error) {
-    console.error('Register error:', error);
-    return createAuthResponse(
-      { error: 'Internal server error' },
-      500
-    );
+    return handleApiError(error);
   }
 }

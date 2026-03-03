@@ -1,21 +1,35 @@
 import { NextRequest } from 'next/server';
 import connectDB from '@/lib/db';
 import Book from '@/lib/models/Book';
-import { getAuthFromCookie, createAuthResponse } from '@/lib/auth';
+import { getAuthFromCookie } from '@/lib/auth';
+import { createBookSchema, bookQuerySchema } from '@/lib/validations';
+import { handleApiError, errorResponse, successResponse } from '@/lib/api-utils';
 
 export async function GET(request: NextRequest) {
   try {
+    // Check authentication
     const user = await getAuthFromCookie();
     if (!user) {
-      return createAuthResponse({ error: 'Unauthorized' }, 401);
+      return errorResponse('Unauthorized', 401);
     }
 
+    // Parse and validate query parameters
     const { searchParams } = new URL(request.url);
-    const status = searchParams.get('status');
-    const tag = searchParams.get('tag');
+    const queryParams = Object.fromEntries(searchParams);
+    const queryValidation = bookQuerySchema.safeParse(queryParams);
+    
+    if (!queryValidation.success) {
+      const errorMessage = queryValidation.error.issues
+        .map((e: { message: string }) => e.message)
+        .join(', ');
+      return errorResponse(errorMessage, 400);
+    }
+
+    const { status, tag } = queryValidation.data;
 
     await connectDB();
 
+    // Build query
     const query: Record<string, unknown> = { userId: user.userId };
 
     if (status) {
@@ -28,29 +42,35 @@ export async function GET(request: NextRequest) {
 
     const books = await Book.find(query).sort({ createdAt: -1 });
 
-    return createAuthResponse({ books });
+    return successResponse({ 
+      books,
+      total: books.length 
+    });
   } catch (error) {
-    console.error('Get books error:', error);
-    return createAuthResponse({ error: 'Internal server error' }, 500);
+    return handleApiError(error);
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    // Check authentication
     const user = await getAuthFromCookie();
     if (!user) {
-      return createAuthResponse({ error: 'Unauthorized' }, 401);
+      return errorResponse('Unauthorized', 401);
     }
 
-    const { title, author, tags, status } = await request.json();
-
-    // Validation
-    if (!title || !author) {
-      return createAuthResponse(
-        { error: 'Title and author are required' },
-        400
-      );
+    // Parse and validate request body
+    const body = await request.json();
+    const validation = createBookSchema.safeParse(body);
+    
+    if (!validation.success) {
+      const errorMessage = validation.error.issues
+        .map((e: { message: string }) => e.message)
+        .join(', ');
+      return errorResponse(errorMessage, 400);
     }
+
+    const { title, author, tags, status } = validation.data;
 
     await connectDB();
 
@@ -62,9 +82,8 @@ export async function POST(request: NextRequest) {
       userId: user.userId,
     });
 
-    return createAuthResponse({ book }, 201);
+    return successResponse({ book }, 201);
   } catch (error) {
-    console.error('Create book error:', error);
-    return createAuthResponse({ error: 'Internal server error' }, 500);
+    return handleApiError(error);
   }
 }
