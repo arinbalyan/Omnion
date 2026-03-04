@@ -69,9 +69,12 @@ export default function BookCard({ book, onEdit, onDelete }: BookCardProps) {
         <div
           style={{
             width: '5rem',
+            minHeight: '8rem',
+            maxHeight: '12rem',
             flexShrink: 0,
             position: 'relative',
             overflow: 'hidden',
+            alignSelf: 'stretch',
           }}
         >
           <img
@@ -81,17 +84,6 @@ export default function BookCard({ book, onEdit, onDelete }: BookCardProps) {
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-            }}
-          />
-          {/* Subtle gradient overlay at bottom for continuity */}
-          <div
-            style={{
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: '2rem',
-              background: 'linear-gradient(transparent, rgba(0,0,0,0.08))',
             }}
           />
         </div>
@@ -126,6 +118,10 @@ export default function BookCard({ book, onEdit, onDelete }: BookCardProps) {
               color: 'var(--navy)',
               lineHeight: 1.35,
               flex: 1,
+              overflow: 'hidden',
+              display: '-webkit-box',
+              WebkitLineClamp: 3,
+              WebkitBoxOrient: 'vertical',
             }}
           >
             {book.title}

@@ -26,12 +26,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="theme-color" content="#0F172A" />
         <link rel="apple-touch-icon" href="/icons/icon.svg" />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         {children}
         <ServiceWorkerRegistration />
       </body>

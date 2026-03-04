@@ -24,10 +24,10 @@ export default function Home() {
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '1.25rem 2.5rem',
-          background: 'rgba(253, 248, 240, 0.88)',
+          background: 'color-mix(in srgb, var(--background) 88%, transparent)',
           backdropFilter: 'blur(12px)',
           WebkitBackdropFilter: 'blur(12px)',
-          borderBottom: '1px solid rgba(227, 213, 188, 0.6)',
+          borderBottom: '1px solid var(--card-border)',
         }}
       >
         <span
@@ -176,7 +176,7 @@ export default function Home() {
             style={{
               position: 'absolute',
               inset: 0,
-              background: 'linear-gradient(90deg, rgba(253, 248, 240, 0.35) 0%, transparent 30%)',
+              background: 'linear-gradient(90deg, color-mix(in srgb, var(--background) 35%, transparent) 0%, transparent 30%)',
             }}
           />
           {/* Bottom quote card */}
@@ -226,7 +226,7 @@ export default function Home() {
             <p
               style={{
                 fontSize: '0.75rem',
-                color: 'rgba(253, 248, 240, 0.55)',
+                color: 'rgba(203, 213, 225, 0.7)',
                 letterSpacing: '0.1em',
                 textTransform: 'uppercase',
                 marginTop: '0.25rem',
@@ -437,7 +437,7 @@ export default function Home() {
             style={{
               position: 'absolute',
               inset: 0,
-              background: 'linear-gradient(90deg, transparent 60%, rgba(253, 248, 240, 0.5) 100%)',
+              background: 'linear-gradient(90deg, transparent 60%, color-mix(in srgb, var(--background) 50%, transparent) 100%)',
             }}
           />
         </div>
@@ -534,7 +534,7 @@ export default function Home() {
             fontStyle: 'italic',
             fontWeight: 600,
             fontSize: '1.25rem',
-            color: 'rgba(253, 248, 240, 0.9)',
+            color: 'rgba(241, 245, 249, 0.9)',
           }}
         >
           Omnion
@@ -542,7 +542,7 @@ export default function Home() {
         <p
           style={{
             fontSize: '0.8125rem',
-            color: 'rgba(253, 248, 240, 0.4)',
+            color: 'rgba(203, 213, 225, 0.5)',
             letterSpacing: '0.04em',
           }}
         >
@@ -553,7 +553,7 @@ export default function Home() {
             href="/login"
             style={{
               fontSize: '0.8125rem',
-              color: 'rgba(253, 248, 240, 0.55)',
+              color: 'rgba(203, 213, 225, 0.6)',
               textDecoration: 'none',
               transition: 'color 0.2s',
             }}
