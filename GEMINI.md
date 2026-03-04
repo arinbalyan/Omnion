@@ -36,11 +36,12 @@ Copy `.env.example` to `.env.local` and fill in:
 - Persists in localStorage
 - Respects system preference on first visit
 
-### AI Book Assistant
+### AI Book Assistant (Temporarily Disabled)
 - Floating chat button (bottom-right)
-- Powered by Gemini 1.5 Flash with RAG
+- Powered by Gemini with RAG
 - Uses your actual book collection as context
 - Suggested prompts: recommendations, reading analysis, tag suggestions
+- **Status**: Code exists but is commented out in dashboard pending Gemini API fix
 
 ### Analytics Dashboard
 - Books completed per month (bar chart)
@@ -49,29 +50,38 @@ Copy `.env.example` to `.env.local` and fill in:
 - Rating distribution (bar chart)
 - Appears when you have 2+ books
 
+## Performance Optimizations
+- `BookCard` wrapped in `React.memo` — prevents unnecessary re-renders
+- Dashboard stats computed with `useMemo`
+- All dashboard handlers wrapped in `useCallback`
+- API routes use `.lean()` and `.select()` for lightweight MongoDB queries
+- MongoDB indexes on `userId`, `userId+status`, `userId+tags`
+- Connection pooling via global mongoose cache
+
 ## Project Structure
 
 ```
 app/
 ├── api/
-│   ├── ai/chat/          # Gemini AI endpoint
+│   ├── ai/chat/          # Gemini AI endpoint (disabled)
 │   ├── auth/             # Login, register, logout
 │   └── books/            # CRUD + Google Books search
 ├── dashboard/            # Main dashboard page
 └── (auth)/               # Login & register pages
 
 components/
-├── AIChatPanel.tsx       # Floating AI chat
+├── AIChatPanel.tsx       # Floating AI chat (disabled)
 ├── AnalyticsDashboard.tsx # Charts & analytics
-├── BookCard.tsx           # Book display card
+├── BookCard.tsx           # Book display card (React.memo)
 ├── BookForm.tsx           # Add/edit book form
 ├── Navbar.tsx             # Navigation bar
 └── ThemeToggle.tsx        # Dark mode toggle
 
 lib/
+├── api-utils.ts          # Centralized API error handling
 ├── google-books.ts       # Google Books API helper
-├── models/               # Mongoose models
+├── models/               # Mongoose models (Book, User)
 ├── validations.ts        # Zod schemas
-├── auth.ts               # JWT helpers
-└── db.ts                 # MongoDB connection
+├── auth.ts               # JWT helpers (jose)
+└── db.ts                 # MongoDB connection (pooled)
 ```
