@@ -40,7 +40,10 @@ export async function GET(request: NextRequest) {
       query.tags = tag;
     }
 
-    const books = await Book.find(query).sort({ createdAt: -1 });
+    const books = await Book.find(query)
+      .sort({ createdAt: -1 })
+      .select('title author tags status coverImage pageCount rating review createdAt')
+      .lean();
 
     return successResponse({
       books,

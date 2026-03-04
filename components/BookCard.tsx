@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import { IBook } from '@/types/book';
 
 interface BookCardProps {
@@ -51,7 +52,7 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
-export default function BookCard({ book, onEdit, onDelete }: BookCardProps) {
+const BookCard = memo(function BookCard({ book, onEdit, onDelete }: BookCardProps) {
   const config = statusConfig[book.status];
   const hasCover = !!book.coverImage;
 
@@ -292,4 +293,6 @@ export default function BookCard({ book, onEdit, onDelete }: BookCardProps) {
       </div>
     </article>
   );
-}
+});
+
+export default BookCard;

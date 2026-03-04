@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import BookCard from '@/components/BookCard';
@@ -45,7 +45,7 @@ export default function DashboardPage() {
     }
   };
 
-  const fetchBooks = async () => {
+  const fetchBooks = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
@@ -62,14 +62,13 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filterStatus, filterTag]);
 
   useEffect(() => {
     fetchBooks();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterStatus, filterTag]);
+  }, [fetchBooks]);
 
-  const handleSubmit = async (data: {
+  const handleSubmit = useCallback(async (data: {
     title: string;
     author: string;
     tags: string[];
@@ -104,9 +103,9 @@ export default function DashboardPage() {
       console.error('Failed to save book:', error);
       alert('Network error. Please try again.');
     }
-  };
+  }, [editingBook, fetchBooks]);
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = useCallback(async (id: string) => {
     if (!confirm('Remove this book from your library?')) return;
     try {
       const res = await fetch(`/api/books/${id}`, { method: 'DELETE' });
@@ -114,19 +113,19 @@ export default function DashboardPage() {
     } catch (error) {
       console.error('Failed to delete book:', error);
     }
-  };
+  }, [fetchBooks]);
 
-  const handleEdit = (book: IBook) => {
+  const handleEdit = useCallback((book: IBook) => {
     setEditingBook(book);
     setShowForm(true);
-  };
+  }, []);
 
-  const stats = {
+  const stats = useMemo(() => ({
     total: books.length,
     wantToRead: books.filter((b) => b.status === 'want_to_read').length,
     reading: books.filter((b) => b.status === 'reading').length,
     completed: books.filter((b) => b.status === 'completed').length,
-  };
+  }), [books]);
 
   return (
     <div
