@@ -32,8 +32,28 @@ const statusConfig = {
   },
 };
 
+function StarRating({ rating }: { rating: number }) {
+  return (
+    <div style={{ display: 'flex', gap: '0.125rem', alignItems: 'center' }}>
+      {[1, 2, 3, 4, 5].map((star) => (
+        <span
+          key={star}
+          style={{
+            fontSize: '0.75rem',
+            color: star <= rating ? 'var(--amber)' : 'var(--cream-border)',
+            lineHeight: 1,
+          }}
+        >
+          ★
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export default function BookCard({ book, onEdit, onDelete }: BookCardProps) {
   const config = statusConfig[book.status];
+  const hasCover = !!book.coverImage;
 
   return (
     <article
@@ -44,18 +64,50 @@ export default function BookCard({ book, onEdit, onDelete }: BookCardProps) {
         fontFamily: 'var(--font-body)',
       }}
     >
-      {/* Status color band — left vertical stripe */}
-      <div
-        style={{
-          width: '4px',
-          flexShrink: 0,
-          background: config.bandColor,
-          borderRadius: 'var(--radius-md) 0 0 var(--radius-md)',
-        }}
-      />
+      {/* Left side: Cover image or status color band */}
+      {hasCover ? (
+        <div
+          style={{
+            width: '5rem',
+            flexShrink: 0,
+            position: 'relative',
+            overflow: 'hidden',
+          }}
+        >
+          <img
+            src={book.coverImage}
+            alt={`Cover of ${book.title}`}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
+          />
+          {/* Subtle gradient overlay at bottom for continuity */}
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: '2rem',
+              background: 'linear-gradient(transparent, rgba(0,0,0,0.08))',
+            }}
+          />
+        </div>
+      ) : (
+        <div
+          style={{
+            width: '4px',
+            flexShrink: 0,
+            background: config.bandColor,
+            borderRadius: 'var(--radius-md) 0 0 var(--radius-md)',
+          }}
+        />
+      )}
 
       {/* Card body */}
-      <div style={{ flex: 1, padding: '1.25rem 1.25rem 1rem 1.25rem' }}>
+      <div style={{ flex: 1, padding: '1.25rem 1.25rem 1rem 1.25rem', minWidth: 0 }}>
         {/* Top row — title + badge */}
         <div
           style={{
@@ -99,11 +151,36 @@ export default function BookCard({ book, onEdit, onDelete }: BookCardProps) {
             color: 'var(--muted)',
             fontStyle: 'italic',
             fontFamily: 'var(--font-display)',
-            marginBottom: book.tags.length > 0 ? '0.75rem' : '0',
+            marginBottom: '0.375rem',
           }}
         >
           {book.author}
         </p>
+
+        {/* Rating + Page count row */}
+        {(book.rating || book.pageCount) && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.75rem',
+              marginBottom: '0.5rem',
+            }}
+          >
+            {book.rating && <StarRating rating={book.rating} />}
+            {book.pageCount && (
+              <span
+                style={{
+                  fontSize: '0.7rem',
+                  color: 'var(--muted-light)',
+                  fontWeight: 500,
+                }}
+              >
+                {book.pageCount} pages
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Tags */}
         {book.tags.length > 0 && (
@@ -133,6 +210,26 @@ export default function BookCard({ book, onEdit, onDelete }: BookCardProps) {
               </span>
             ))}
           </div>
+        )}
+
+        {/* Review snippet */}
+        {book.review && (
+          <p
+            style={{
+              fontSize: '0.75rem',
+              color: 'var(--muted)',
+              marginTop: '0.5rem',
+              fontStyle: 'italic',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              lineHeight: 1.5,
+            }}
+          >
+            &ldquo;{book.review}&rdquo;
+          </p>
         )}
 
         {/* Divider + actions */}

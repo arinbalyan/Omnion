@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import BookCard from '@/components/BookCard';
 import BookForm from '@/components/BookForm';
+import AnalyticsDashboard from '@/components/AnalyticsDashboard';
+import AIChatPanel from '@/components/AIChatPanel';
 import { IBook, BookStatus } from '@/types/book';
 
 type FilterStatus = 'all' | BookStatus;
@@ -72,6 +74,12 @@ export default function DashboardPage() {
     author: string;
     tags: string[];
     status: BookStatus;
+    coverImage?: string;
+    description?: string;
+    pageCount?: number;
+    isbn?: string;
+    rating?: number;
+    review?: string;
   }) => {
     try {
       const url = editingBook ? `/api/books/${editingBook._id}` : '/api/books';
@@ -392,7 +400,17 @@ export default function DashboardPage() {
             ))}
           </div>
         )}
+
+        {/* ── Analytics Dashboard ─────────────────────── */}
+        {!loading && books.length >= 2 && (
+          <div style={{ marginTop: '2.5rem' }}>
+            <AnalyticsDashboard books={books} />
+          </div>
+        )}
       </main>
+
+      {/* ── AI Chat Assistant ──────────────────────── */}
+      <AIChatPanel />
 
       {/* ── Book Form Modal ───────────────────────── */}
       {showForm && (
