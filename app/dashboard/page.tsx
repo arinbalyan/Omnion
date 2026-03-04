@@ -6,7 +6,7 @@ import Navbar from '@/components/Navbar';
 import BookCard from '@/components/BookCard';
 import BookForm from '@/components/BookForm';
 import AnalyticsDashboard from '@/components/AnalyticsDashboard';
-import AIChatPanel from '@/components/AIChatPanel';
+// import AIChatPanel from '@/components/AIChatPanel'; // TODO: re-enable when Gemini API is fixed
 import { IBook, BookStatus } from '@/types/book';
 
 type FilterStatus = 'all' | BookStatus;
@@ -410,7 +410,7 @@ export default function DashboardPage() {
       </main>
 
       {/* ── AI Chat Assistant ──────────────────────── */}
-      <AIChatPanel />
+      {/* <AIChatPanel /> */}{/* TODO: re-enable when Gemini API is fixed */}
 
       {/* ── Book Form Modal ───────────────────────── */}
       {showForm && (
