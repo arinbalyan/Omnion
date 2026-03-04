@@ -1,0 +1,20 @@
+{
+  "name": "Omnion — Your Personal Library",
+  "short_name": "Omnion",
+  "description": "Track your reading journey, curate your collection, and discover the books that shape you.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FDF8F0",
+  "theme_color": "#0F172A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "categories": ["books", "lifestyle", "productivity"]
+}

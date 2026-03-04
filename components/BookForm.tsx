@@ -9,6 +9,12 @@ interface BookFormProps {
   onCancel: () => void;
 }
 
+const statusOptions: { value: BookStatus; label: string }[] = [
+  { value: 'want_to_read', label: 'Want to Read' },
+  { value: 'reading', label: 'Currently Reading' },
+  { value: 'completed', label: 'Completed' },
+];
+
 export default function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
   const [formData, setFormData] = useState({
     title: '',
@@ -39,69 +45,170 @@ export default function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
     });
   };
 
+  const isEditing = Boolean(book);
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-lg bg-[var(--card-bg)] p-6 shadow-lg border border-[var(--card-border)]">
-      <div>
-        <label className="block text-sm font-medium text-[var(--foreground)]">Title</label>
-        <input
-          type="text"
-          value={formData.title}
-          onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-          className="mt-1 block w-full rounded-md border border-[var(--card-border)] bg-[var(--input-bg)] px-3 py-2 text-[var(--foreground)]"
-          required
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-[var(--foreground)]">Author</label>
-        <input
-          type="text"
-          value={formData.author}
-          onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-          className="mt-1 block w-full rounded-md border border-[var(--card-border)] bg-[var(--input-bg)] px-3 py-2 text-[var(--foreground)]"
-          required
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-[var(--foreground)]">Tags (comma-separated)</label>
-        <input
-          type="text"
-          value={formData.tags}
-          onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
-          placeholder="fiction, classic, must-read"
-          className="mt-1 block w-full rounded-md border border-[var(--card-border)] bg-[var(--input-bg)] px-3 py-2 text-[var(--foreground)]"
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-[var(--foreground)]">Status</label>
-        <select
-          value={formData.status}
-          onChange={(e) => setFormData({ ...formData, status: e.target.value as BookStatus })}
-          className="mt-1 block w-full rounded-md border border-[var(--card-border)] bg-[var(--input-bg)] px-3 py-2 text-[var(--foreground)]"
+    <div
+      style={{
+        background: 'var(--cream)',
+        borderRadius: 'var(--radius-lg)',
+        boxShadow: 'var(--shadow-xl)',
+        overflow: 'hidden',
+        fontFamily: 'var(--font-body)',
+        width: '100%',
+        maxWidth: '28rem',
+      }}
+    >
+      {/* Header */}
+      <div
+        style={{
+          padding: '1.75rem 2rem 1.25rem',
+          borderBottom: '1px solid var(--cream-border)',
+          background: 'var(--cream)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.25rem' }}>
+          <div
+            style={{
+              width: '3px',
+              height: '1.5rem',
+              background: 'var(--amber)',
+              borderRadius: '2px',
+              flexShrink: 0,
+            }}
+          />
+          <h2
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontWeight: 700,
+              fontSize: '1.25rem',
+              color: 'var(--navy)',
+              lineHeight: 1.2,
+            }}
+          >
+            {isEditing ? 'Update Book' : 'Add to Your Library'}
+          </h2>
+        </div>
+        <p
+          style={{
+            fontSize: '0.8125rem',
+            color: 'var(--muted)',
+            marginLeft: '1.125rem',
+            paddingLeft: '0.625rem',
+          }}
         >
-          <option value="want_to_read">Want to Read</option>
-          <option value="reading">Reading</option>
-          <option value="completed">Completed</option>
-        </select>
+          {isEditing ? 'Make changes to this book' : 'Add a new book to your collection'}
+        </p>
       </div>
 
-      <div className="flex gap-2">
-        <button
-          type="submit"
-          className="flex-1 rounded-md bg-blue-600 py-2 text-white hover:bg-blue-700"
-        >
-          {book ? 'Update' : 'Add'} Book
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-md border border-[var(--card-border)] px-4 py-2 text-[var(--foreground)] hover:bg-[var(--card-border)]"
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
+      {/* Form body */}
+      <form onSubmit={handleSubmit} style={{ padding: '1.75rem 2rem' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          {/* Title */}
+          <div>
+            <label className="label-base" htmlFor="book-title">Title</label>
+            <input
+              id="book-title"
+              type="text"
+              value={formData.title}
+              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              placeholder="e.g. The Brothers Karamazov"
+              className="input-base"
+              required
+            />
+          </div>
+
+          {/* Author */}
+          <div>
+            <label className="label-base" htmlFor="book-author">Author</label>
+            <input
+              id="book-author"
+              type="text"
+              value={formData.author}
+              onChange={(e) => setFormData({ ...formData, author: e.target.value })}
+              placeholder="e.g. Fyodor Dostoevsky"
+              className="input-base"
+              required
+            />
+          </div>
+
+          {/* Status */}
+          <div>
+            <label className="label-base">Reading Status</label>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              {statusOptions.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setFormData({ ...formData, status: opt.value })}
+                  style={{
+                    flex: 1,
+                    minWidth: '7rem',
+                    padding: '0.5rem 0.75rem',
+                    border: `1.5px solid ${
+                      formData.status === opt.value ? 'var(--amber)' : 'var(--cream-border)'
+                    }`,
+                    borderRadius: 'var(--radius-sm)',
+                    background:
+                      formData.status === opt.value ? 'var(--amber-pale)' : 'var(--input-bg)',
+                    color:
+                      formData.status === opt.value ? 'var(--amber)' : 'var(--muted)',
+                    fontSize: '0.8125rem',
+                    fontWeight: formData.status === opt.value ? 600 : 400,
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease',
+                    fontFamily: 'var(--font-body)',
+                    textAlign: 'center',
+                  }}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Tags */}
+          <div>
+            <label className="label-base" htmlFor="book-tags">Tags</label>
+            <input
+              id="book-tags"
+              type="text"
+              value={formData.tags}
+              onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
+              placeholder="fiction, classic, must-read"
+              className="input-base"
+            />
+            <p
+              style={{
+                marginTop: '0.375rem',
+                fontSize: '0.75rem',
+                color: 'var(--muted-light)',
+              }}
+            >
+              Separate tags with commas
+            </p>
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.75rem' }}>
+          <button
+            type="submit"
+            className="btn-primary"
+            style={{ flex: 1 }}
+          >
+            {isEditing ? 'Save Changes' : 'Add to Library'}
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="btn-ghost"
+            style={{ padding: '0.75rem 1.25rem' }}
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }

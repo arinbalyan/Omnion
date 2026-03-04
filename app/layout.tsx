@@ -1,9 +1,23 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 
 export const metadata: Metadata = {
-  title: 'Personal Book Manager',
-  description: 'Manage your book collection',
+  title: 'Omnion — Your Personal Library',
+  description: 'Track your reading journey, curate your collection, and discover the books that shape you.',
+  keywords: ['books', 'reading', 'library', 'book tracker', 'reading list'],
+  authors: [{ name: 'Omnion' }],
+  manifest: '/manifest.json',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Omnion',
+  },
+  openGraph: {
+    title: 'Omnion — Your Personal Library',
+    description: 'Track your reading journey, curate your collection, and discover the books that shape you.',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({
@@ -12,9 +26,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
+    <html lang="en">
+      <head>
+        <meta name="theme-color" content="#0F172A" />
+        <link rel="apple-touch-icon" href="/icons/icon.svg" />
+      </head>
+      <body>
         {children}
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );
