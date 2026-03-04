@@ -9,6 +9,12 @@ export interface IBook {
   tags: string[];
   status: BookStatus;
   userId: mongoose.Types.ObjectId;
+  coverImage?: string;
+  description?: string;
+  pageCount?: number;
+  isbn?: string;
+  rating?: number;
+  review?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -19,4 +25,17 @@ export interface IBookDocument extends IBook, mongoose.Document {
 
 export interface IBookModel extends mongoose.Model<IBookDocument> {
   findByUser(userId: string): Promise<IBookDocument[]>;
+}
+
+/** Google Books API search result (simplified) */
+export interface GoogleBookResult {
+  volumeId: string;
+  title: string;
+  authors: string[];
+  description?: string;
+  coverImage?: string;
+  pageCount?: number;
+  isbn?: string;
+  publishedDate?: string;
+  categories?: string[];
 }
