@@ -15,18 +15,18 @@ const statusLabels = {
 };
 
 const statusColors = {
-  want_to_read: 'bg-gray-100 text-gray-800',
-  reading: 'bg-blue-100 text-blue-800',
-  completed: 'bg-green-100 text-green-800',
+  want_to_read: 'bg-gray-700 text-gray-300',
+  reading: 'bg-blue-900/50 text-blue-300',
+  completed: 'bg-green-900/50 text-green-300',
 };
 
 export default function BookCard({ book, onEdit, onDelete }: BookCardProps) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4 shadow-sm">
       <div className="flex items-start justify-between">
         <div className="flex-1">
-          <h3 className="text-lg font-semibold text-gray-900">{book.title}</h3>
-          <p className="text-sm text-gray-600">{book.author}</p>
+          <h3 className="text-lg font-semibold text-[var(--foreground)]">{book.title}</h3>
+          <p className="text-sm text-[var(--muted)]">{book.author}</p>
         </div>
         <span
           className={`rounded-full px-2 py-1 text-xs font-medium ${
@@ -42,7 +42,7 @@ export default function BookCard({ book, onEdit, onDelete }: BookCardProps) {
           {book.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600"
+              className="rounded bg-[var(--input-bg)] px-2 py-0.5 text-xs text-[var(--muted)]"
             >
               {tag}
             </span>
@@ -53,13 +53,13 @@ export default function BookCard({ book, onEdit, onDelete }: BookCardProps) {
       <div className="mt-3 flex gap-2">
         <button
           onClick={() => onEdit(book)}
-          className="text-sm text-blue-600 hover:underline"
+          className="text-sm text-blue-400 hover:underline"
         >
           Edit
         </button>
         <button
           onClick={() => onDelete(book._id.toString())}
-          className="text-sm text-red-600 hover:underline"
+          className="text-sm text-red-400 hover:underline"
         >
           Delete
         </button>

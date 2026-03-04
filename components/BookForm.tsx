@@ -40,46 +40,46 @@ export default function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-lg bg-white p-4 shadow-sm">
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-lg bg-[var(--card-bg)] p-6 shadow-lg border border-[var(--card-border)]">
       <div>
-        <label className="block text-sm font-medium text-gray-700">Title</label>
+        <label className="block text-sm font-medium text-[var(--foreground)]">Title</label>
         <input
           type="text"
           value={formData.title}
           onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+          className="mt-1 block w-full rounded-md border border-[var(--card-border)] bg-[var(--input-bg)] px-3 py-2 text-[var(--foreground)]"
           required
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Author</label>
+        <label className="block text-sm font-medium text-[var(--foreground)]">Author</label>
         <input
           type="text"
           value={formData.author}
           onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+          className="mt-1 block w-full rounded-md border border-[var(--card-border)] bg-[var(--input-bg)] px-3 py-2 text-[var(--foreground)]"
           required
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Tags (comma-separated)</label>
+        <label className="block text-sm font-medium text-[var(--foreground)]">Tags (comma-separated)</label>
         <input
           type="text"
           value={formData.tags}
           onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
           placeholder="fiction, classic, must-read"
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+          className="mt-1 block w-full rounded-md border border-[var(--card-border)] bg-[var(--input-bg)] px-3 py-2 text-[var(--foreground)]"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Status</label>
+        <label className="block text-sm font-medium text-[var(--foreground)]">Status</label>
         <select
           value={formData.status}
           onChange={(e) => setFormData({ ...formData, status: e.target.value as BookStatus })}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+          className="mt-1 block w-full rounded-md border border-[var(--card-border)] bg-[var(--input-bg)] px-3 py-2 text-[var(--foreground)]"
         >
           <option value="want_to_read">Want to Read</option>
           <option value="reading">Reading</option>
@@ -97,7 +97,7 @@ export default function BookForm({ book, onSubmit, onCancel }: BookFormProps) {
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md border border-gray-300 px-4 py-2 hover:bg-gray-50"
+          className="rounded-md border border-[var(--card-border)] px-4 py-2 text-[var(--foreground)] hover:bg-[var(--card-border)]"
         >
           Cancel
         </button>
