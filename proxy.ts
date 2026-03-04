@@ -4,7 +4,7 @@ import { verifyToken, COOKIE_NAME } from '@/lib/auth';
 
 const protectedRoutes = ['/dashboard'];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Check for auth cookie
