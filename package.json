@@ -19,6 +19,7 @@
     "react": "latest",
     "react-dom": "latest",
     "recharts": "^3.7.0",
+    "use-debounce": "^10.1.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {

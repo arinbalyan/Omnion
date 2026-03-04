@@ -1,6 +1,7 @@
 'use client';
 
 import { memo } from 'react';
+import Image from 'next/image';
 import { IBook } from '@/types/book';
 
 interface BookCardProps {
@@ -78,12 +79,12 @@ const BookCard = memo(function BookCard({ book, onEdit, onDelete }: BookCardProp
             alignSelf: 'stretch',
           }}
         >
-          <img
-            src={book.coverImage}
+          <Image
+            src={book.coverImage || ''}
             alt={`Cover of ${book.title}`}
+            fill
+            sizes="5rem"
             style={{
-              width: '100%',
-              height: '100%',
               objectFit: 'cover',
             }}
           />

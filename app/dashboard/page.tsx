@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useDebounce } from 'use-debounce';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import BookCard from '@/components/BookCard';
@@ -26,6 +27,7 @@ export default function DashboardPage() {
   const [editingBook, setEditingBook] = useState<IBook | null>(null);
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('all');
   const [filterTag, setFilterTag] = useState('');
+  const [debouncedFilterTag] = useDebounce(filterTag, 400);
 
   useEffect(() => {
     checkAuth();
@@ -50,7 +52,7 @@ export default function DashboardPage() {
       setLoading(true);
       const params = new URLSearchParams();
       if (filterStatus !== 'all') params.set('status', filterStatus);
-      if (filterTag) params.set('tag', filterTag);
+      if (debouncedFilterTag) params.set('tag', debouncedFilterTag);
 
       const res = await fetch(`/api/books?${params}`);
       const data = await res.json();
@@ -62,7 +64,7 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [filterStatus, filterTag]);
+  }, [filterStatus, debouncedFilterTag]);
 
   useEffect(() => {
     fetchBooks();
@@ -367,11 +369,11 @@ export default function DashboardPage() {
                 marginBottom: '2rem',
               }}
             >
-              {filterStatus !== 'all' || filterTag
+              {filterStatus !== 'all' || debouncedFilterTag
                 ? 'No books match your current filters.'
                 : 'Your library is empty. Add your first book to begin.'}
             </p>
-            {filterStatus === 'all' && !filterTag && (
+            {filterStatus === 'all' && !debouncedFilterTag && (
               <button
                 onClick={() => setShowForm(true)}
                 className="btn-primary"
