@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const queryParams = Object.fromEntries(searchParams);
     const queryValidation = bookQuerySchema.safeParse(queryParams);
-    
+
     if (!queryValidation.success) {
       const errorMessage = queryValidation.error.issues
         .map((e: { message: string }) => e.message)
@@ -42,9 +42,9 @@ export async function GET(request: NextRequest) {
 
     const books = await Book.find(query).sort({ createdAt: -1 });
 
-    return successResponse({ 
+    return successResponse({
       books,
-      total: books.length 
+      total: books.length
     });
   } catch (error) {
     return handleApiError(error);
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
     // Parse and validate request body
     const body = await request.json();
     const validation = createBookSchema.safeParse(body);
-    
+
     if (!validation.success) {
       const errorMessage = validation.error.issues
         .map((e: { message: string }) => e.message)
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
       return errorResponse(errorMessage, 400);
     }
 
-    const { title, author, tags, status } = validation.data;
+    const { title, author, tags, status, coverImage, description, pageCount, isbn, rating, review } = validation.data;
 
     await connectDB();
 
@@ -80,6 +80,12 @@ export async function POST(request: NextRequest) {
       tags: tags || [],
       status: status || 'want_to_read',
       userId: user.userId,
+      ...(coverImage && { coverImage }),
+      ...(description && { description }),
+      ...(pageCount && { pageCount }),
+      ...(isbn && { isbn }),
+      ...(rating && { rating }),
+      ...(review && { review }),
     });
 
     return successResponse({ book }, 201);
