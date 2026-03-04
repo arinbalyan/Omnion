@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface AuthFormProps {
   mode: 'login' | 'register';
@@ -43,74 +44,232 @@ export default function AuthForm({ mode }: AuthFormProps) {
     }
   };
 
+  const isLogin = mode === 'login';
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--background)] p-4">
-      <div className="w-full max-w-md rounded-lg bg-[var(--card-bg)] p-8 shadow-md border border-[var(--card-border)]">
-        <h1 className="mb-6 text-2xl font-bold text-center text-[var(--foreground)]">
-          {mode === 'login' ? 'Welcome Back' : 'Create Account'}
-        </h1>
+    <div className="layout-auth">
+      {/* ── Left — Image Panel ─────────────────── */}
+      <div className="layout-auth-image">
+        <Image
+          src="/images/hero-reading.jpg"
+          alt="Reading atmosphere"
+          fill
+          style={{ objectFit: 'cover', objectPosition: 'center' }}
+          priority
+        />
+        {/* Overlay */}
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'linear-gradient(160deg, rgba(15, 23, 42, 0.65) 0%, rgba(26, 74, 90, 0.7) 100%)',
+          }}
+        />
 
-        {error && (
-          <div className="mb-4 rounded bg-red-900/30 p-3 text-sm text-red-400 border border-red-800">
-            {error}
-          </div>
-        )}
+        {/* Top — Wordmark */}
+        <div style={{ position: 'relative', padding: '2rem 2.5rem' }}>
+          <Link
+            href="/"
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontStyle: 'italic',
+              fontWeight: 600,
+              fontSize: '1.5rem',
+              color: 'rgba(253, 248, 240, 0.95)',
+              textDecoration: 'none',
+              letterSpacing: '-0.01em',
+            }}
+          >
+            Omnion
+          </Link>
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === 'register' && (
-            <div>
-              <label className="block text-sm font-medium text-[var(--foreground)]">Name</label>
-              <input
-                type="text"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="mt-1 block w-full rounded-md border border-[var(--card-border)] bg-[var(--input-bg)] px-3 py-2 text-[var(--foreground)] focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                required
-              />
+        {/* Bottom — Quote */}
+        <div
+          style={{
+            position: 'relative',
+            padding: '2.5rem',
+            borderTop: '1px solid rgba(253, 248, 240, 0.12)',
+          }}
+        >
+          <p
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontStyle: 'italic',
+              fontSize: '1.125rem',
+              color: 'rgba(253, 248, 240, 0.9)',
+              lineHeight: 1.65,
+              marginBottom: '0.75rem',
+            }}
+          >
+            &ldquo;I have always imagined that Paradise will be a kind of library.&rdquo;
+          </p>
+          <p
+            style={{
+              fontSize: '0.8rem',
+              color: 'var(--amber-light)',
+              fontWeight: 500,
+              letterSpacing: '0.06em',
+            }}
+          >
+            — Jorge Luis Borges
+          </p>
+        </div>
+      </div>
+
+      {/* ── Right — Form Panel ─────────────────── */}
+      <div
+        style={{
+          background: 'var(--cream)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 'clamp(2rem, 5vw, 4rem) clamp(1.5rem, 5vw, 3.5rem)',
+        }}
+      >
+        <div style={{ width: '100%', maxWidth: '22rem' }}>
+          {/* Back link */}
+          <Link
+            href="/"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.375rem',
+              fontSize: '0.8125rem',
+              color: 'var(--muted)',
+              textDecoration: 'none',
+              marginBottom: '2.5rem',
+              transition: 'color 0.2s',
+            }}
+          >
+            ← Back to home
+          </Link>
+
+          {/* Heading */}
+          <h1
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontWeight: 700,
+              fontSize: '2rem',
+              color: 'var(--navy)',
+              marginBottom: '0.5rem',
+              lineHeight: 1.2,
+            }}
+          >
+            {isLogin ? 'Welcome back' : 'Begin your story'}
+          </h1>
+          <p
+            style={{
+              fontSize: '0.9375rem',
+              color: 'var(--muted)',
+              marginBottom: '2rem',
+            }}
+          >
+            {isLogin
+              ? 'Sign in to your library'
+              : 'Create your personal library'}
+          </p>
+
+          {/* Error */}
+          {error && (
+            <div
+              style={{
+                marginBottom: '1.25rem',
+                padding: '0.75rem 1rem',
+                background: '#FEF2F2',
+                border: '1px solid #FECACA',
+                borderRadius: 'var(--radius-sm)',
+                color: '#991B1B',
+                fontSize: '0.875rem',
+              }}
+            >
+              {error}
             </div>
           )}
 
-          <div>
-            <label className="block text-sm font-medium text-[var(--foreground)]">Email</label>
-            <input
-              type="email"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              className="mt-1 block w-full rounded-md border border-[var(--card-border)] bg-[var(--input-bg)] px-3 py-2 text-[var(--foreground)] focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              required
-            />
-          </div>
+          {/* Form */}
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.125rem' }}>
+            {!isLogin && (
+              <div>
+                <label className="label-base">Full Name</label>
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Your name"
+                  className="input-base"
+                  required
+                />
+              </div>
+            )}
 
-          <div>
-            <label className="block text-sm font-medium text-[var(--foreground)]">Password</label>
-            <input
-              type="password"
-              value={formData.password}
-              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-              className="mt-1 block w-full rounded-md border border-[var(--card-border)] bg-[var(--input-bg)] px-3 py-2 text-[var(--foreground)] focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-              required
-              minLength={6}
-            />
-          </div>
+            <div>
+              <label className="label-base">Email Address</label>
+              <input
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                placeholder="you@example.com"
+                className="input-base"
+                required
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-md bg-blue-600 py-2 text-white font-medium hover:bg-blue-700 disabled:opacity-50"
+            <div>
+              <label className="label-base">Password</label>
+              <input
+                type="password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                placeholder={isLogin ? 'Your password' : 'At least 6 characters'}
+                className="input-base"
+                required
+                minLength={6}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-primary"
+              style={{
+                width: '100%',
+                marginTop: '0.5rem',
+                opacity: loading ? 0.7 : 1,
+                cursor: loading ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {loading
+                ? 'Please wait...'
+                : isLogin
+                ? 'Sign In to Library'
+                : 'Create My Library'}
+            </button>
+          </form>
+
+          {/* Switch mode */}
+          <p
+            style={{
+              marginTop: '1.75rem',
+              textAlign: 'center',
+              fontSize: '0.875rem',
+              color: 'var(--muted)',
+            }}
           >
-            {loading ? 'Loading...' : mode === 'login' ? 'Log In' : 'Sign Up'}
-          </button>
-        </form>
-
-        <p className="mt-4 text-center text-sm text-[var(--muted)]">
-          {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
-          <Link
-            href={mode === 'login' ? '/register' : '/login'}
-            className="text-blue-400 hover:underline"
-          >
-            {mode === 'login' ? 'Sign Up' : 'Log In'}
-          </Link>
-        </p>
+            {isLogin ? "Don't have an account? " : 'Already have an account? '}
+            <Link
+              href={isLogin ? '/register' : '/login'}
+              style={{
+                color: 'var(--amber)',
+                fontWeight: 500,
+                textDecoration: 'none',
+              }}
+            >
+              {isLogin ? 'Sign up free' : 'Sign in'}
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

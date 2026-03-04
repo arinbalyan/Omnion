@@ -1,5 +1,7 @@
 'use client';
 
+import { memo } from 'react';
+import Image from 'next/image';
 import { IBook } from '@/types/book';
 
 interface BookCardProps {
@@ -8,62 +10,290 @@ interface BookCardProps {
   onDelete: (id: string) => void;
 }
 
-const statusLabels = {
-  want_to_read: 'Want to Read',
-  reading: 'Reading',
-  completed: 'Completed',
+const statusConfig = {
+  want_to_read: {
+    label: 'Want to Read',
+    bandColor: 'var(--status-want-border)',
+    badgeBg: 'var(--status-want-bg)',
+    badgeText: 'var(--status-want-text)',
+    badgeBorder: 'var(--status-want-border)',
+  },
+  reading: {
+    label: 'Reading',
+    bandColor: 'var(--teal-light)',
+    badgeBg: 'var(--status-reading-bg)',
+    badgeText: 'var(--status-reading-text)',
+    badgeBorder: 'var(--status-reading-border)',
+  },
+  completed: {
+    label: 'Completed',
+    bandColor: 'var(--sage)',
+    badgeBg: 'var(--status-done-bg)',
+    badgeText: 'var(--status-done-text)',
+    badgeBorder: 'var(--status-done-border)',
+  },
 };
 
-const statusColors = {
-  want_to_read: 'bg-gray-700 text-gray-300',
-  reading: 'bg-blue-900/50 text-blue-300',
-  completed: 'bg-green-900/50 text-green-300',
-};
-
-export default function BookCard({ book, onEdit, onDelete }: BookCardProps) {
+function StarRating({ rating }: { rating: number }) {
   return (
-    <div className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] p-4 shadow-sm">
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <h3 className="text-lg font-semibold text-[var(--foreground)]">{book.title}</h3>
-          <p className="text-sm text-[var(--muted)]">{book.author}</p>
-        </div>
+    <div style={{ display: 'flex', gap: '0.125rem', alignItems: 'center' }}>
+      {[1, 2, 3, 4, 5].map((star) => (
         <span
-          className={`rounded-full px-2 py-1 text-xs font-medium ${
-            statusColors[book.status]
-          }`}
+          key={star}
+          style={{
+            fontSize: '0.75rem',
+            color: star <= rating ? 'var(--amber)' : 'var(--cream-border)',
+            lineHeight: 1,
+          }}
         >
-          {statusLabels[book.status]}
+          ★
         </span>
-      </div>
-
-      {book.tags.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1">
-          {book.tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded bg-[var(--input-bg)] px-2 py-0.5 text-xs text-[var(--muted)]"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
-
-      <div className="mt-3 flex gap-2">
-        <button
-          onClick={() => onEdit(book)}
-          className="text-sm text-blue-400 hover:underline"
-        >
-          Edit
-        </button>
-        <button
-          onClick={() => onDelete(book._id.toString())}
-          className="text-sm text-red-400 hover:underline"
-        >
-          Delete
-        </button>
-      </div>
+      ))}
     </div>
   );
 }
+
+const BookCard = memo(function BookCard({ book, onEdit, onDelete }: BookCardProps) {
+  const config = statusConfig[book.status];
+  const hasCover = !!book.coverImage;
+
+  return (
+    <article
+      className="card"
+      style={{
+        display: 'flex',
+        overflow: 'hidden',
+        fontFamily: 'var(--font-body)',
+      }}
+    >
+      {/* Left side: Cover image or status color band */}
+      {hasCover ? (
+        <div
+          style={{
+            width: '5rem',
+            minHeight: '8rem',
+            maxHeight: '12rem',
+            flexShrink: 0,
+            position: 'relative',
+            overflow: 'hidden',
+            alignSelf: 'stretch',
+          }}
+        >
+          <Image
+            src={book.coverImage || ''}
+            alt={`Cover of ${book.title}`}
+            fill
+            sizes="5rem"
+            style={{
+              objectFit: 'cover',
+            }}
+          />
+        </div>
+      ) : (
+        <div
+          style={{
+            width: '4px',
+            flexShrink: 0,
+            background: config.bandColor,
+            borderRadius: 'var(--radius-md) 0 0 var(--radius-md)',
+          }}
+        />
+      )}
+
+      {/* Card body */}
+      <div style={{ flex: 1, padding: '1.25rem 1.25rem 1rem 1.25rem', minWidth: 0 }}>
+        {/* Top row — title + badge */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+            marginBottom: '0.25rem',
+          }}
+        >
+          <h3
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: '1.0625rem',
+              fontWeight: 600,
+              color: 'var(--navy)',
+              lineHeight: 1.35,
+              flex: 1,
+              overflow: 'hidden',
+              display: '-webkit-box',
+              WebkitLineClamp: 3,
+              WebkitBoxOrient: 'vertical',
+            }}
+          >
+            {book.title}
+          </h3>
+
+          <span
+            className="status-badge"
+            style={{
+              background: config.badgeBg,
+              color: config.badgeText,
+              borderColor: config.badgeBorder,
+              flexShrink: 0,
+            }}
+          >
+            {config.label}
+          </span>
+        </div>
+
+        {/* Author */}
+        <p
+          style={{
+            fontSize: '0.875rem',
+            color: 'var(--muted)',
+            fontStyle: 'italic',
+            fontFamily: 'var(--font-display)',
+            marginBottom: '0.375rem',
+          }}
+        >
+          {book.author}
+        </p>
+
+        {/* Rating + Page count row */}
+        {(book.rating || book.pageCount) && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.75rem',
+              marginBottom: '0.5rem',
+            }}
+          >
+            {book.rating && <StarRating rating={book.rating} />}
+            {book.pageCount && (
+              <span
+                style={{
+                  fontSize: '0.7rem',
+                  color: 'var(--muted-light)',
+                  fontWeight: 500,
+                }}
+              >
+                {book.pageCount} pages
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Tags */}
+        {book.tags.length > 0 && (
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '0.375rem',
+              marginBottom: '0',
+            }}
+          >
+            {book.tags.map((tag) => (
+              <span
+                key={tag}
+                style={{
+                  background: 'var(--cream-dark)',
+                  color: 'var(--muted)',
+                  border: '1px solid var(--cream-border)',
+                  borderRadius: 'var(--radius-xs)',
+                  padding: '0.1rem 0.5rem',
+                  fontSize: '0.7rem',
+                  fontWeight: 500,
+                  letterSpacing: '0.04em',
+                }}
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Review snippet */}
+        {book.review && (
+          <p
+            style={{
+              fontSize: '0.75rem',
+              color: 'var(--muted)',
+              marginTop: '0.5rem',
+              fontStyle: 'italic',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              lineHeight: 1.5,
+            }}
+          >
+            &ldquo;{book.review}&rdquo;
+          </p>
+        )}
+
+        {/* Divider + actions */}
+        <div
+          style={{
+            marginTop: '0.875rem',
+            paddingTop: '0.75rem',
+            borderTop: '1px solid var(--cream-border)',
+            display: 'flex',
+            gap: '0.25rem',
+            alignItems: 'center',
+          }}
+        >
+          <button
+            onClick={() => onEdit(book)}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '0.8125rem',
+              fontWeight: 500,
+              color: 'var(--amber)',
+              fontFamily: 'var(--font-body)',
+              padding: '0.25rem 0.5rem',
+              borderRadius: 'var(--radius-xs)',
+              transition: 'background 0.15s',
+            }}
+            onMouseEnter={(e) =>
+              ((e.target as HTMLElement).style.background = 'var(--amber-pale)')
+            }
+            onMouseLeave={(e) =>
+              ((e.target as HTMLElement).style.background = 'transparent')
+            }
+          >
+            Edit
+          </button>
+          <span style={{ color: 'var(--cream-border)', fontSize: '0.875rem' }}>·</span>
+          <button
+            onClick={() => onDelete(book._id.toString())}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '0.8125rem',
+              fontWeight: 500,
+              color: 'var(--muted-light)',
+              fontFamily: 'var(--font-body)',
+              padding: '0.25rem 0.5rem',
+              borderRadius: 'var(--radius-xs)',
+              transition: 'color 0.15s, background 0.15s',
+            }}
+            onMouseEnter={(e) => {
+              (e.target as HTMLElement).style.color = '#991B1B';
+              (e.target as HTMLElement).style.background = '#FEF2F2';
+            }}
+            onMouseLeave={(e) => {
+              (e.target as HTMLElement).style.color = 'var(--muted-light)';
+              (e.target as HTMLElement).style.background = 'transparent';
+            }}
+          >
+            Remove
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+});
+
+export default BookCard;

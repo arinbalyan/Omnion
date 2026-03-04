@@ -56,6 +56,12 @@ export const createBookSchema = z.object({
     .enum(['want_to_read', 'reading', 'completed'])
     .optional()
     .default('want_to_read'),
+  coverImage: z.string().url().optional(),
+  description: z.string().max(5000).optional(),
+  pageCount: z.number().int().positive().optional(),
+  isbn: z.string().max(20).optional(),
+  rating: z.number().int().min(1).max(5).optional(),
+  review: z.string().max(2000).optional(),
 });
 
 export const updateBookSchema = z.object({
@@ -78,6 +84,12 @@ export const updateBookSchema = z.object({
   status: z
     .enum(['want_to_read', 'reading', 'completed'])
     .optional(),
+  coverImage: z.string().url().optional(),
+  description: z.string().max(5000).optional(),
+  pageCount: z.number().int().positive().optional(),
+  isbn: z.string().max(20).optional(),
+  rating: z.number().int().min(1).max(5).optional(),
+  review: z.string().max(2000).optional(),
 });
 
 // Query Parameter Schemas

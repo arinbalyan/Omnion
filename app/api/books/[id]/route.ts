@@ -21,7 +21,7 @@ export async function PUT(
 
     // Validate request body
     const validation = updateBookSchema.safeParse(body);
-    
+
     if (!validation.success) {
       const errorMessage = validation.error.issues
         .map((e: { message: string }) => e.message)
@@ -35,7 +35,7 @@ export async function PUT(
       { _id: id, userId: user.userId },
       validation.data,
       { new: true }
-    );
+    ).lean();
 
     if (!book) {
       return errorResponse('Book not found', 404);

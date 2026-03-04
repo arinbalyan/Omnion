@@ -1,13 +1,23 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useDebounce } from 'use-debounce';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import BookCard from '@/components/BookCard';
 import BookForm from '@/components/BookForm';
+import AnalyticsDashboard from '@/components/AnalyticsDashboard';
+// import AIChatPanel from '@/components/AIChatPanel'; // TODO: re-enable when Gemini API is fixed
 import { IBook, BookStatus } from '@/types/book';
 
 type FilterStatus = 'all' | BookStatus;
+
+const filterLabels: { value: FilterStatus; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'want_to_read', label: 'Want to Read' },
+  { value: 'reading', label: 'Reading' },
+  { value: 'completed', label: 'Completed' },
+];
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -17,9 +27,11 @@ export default function DashboardPage() {
   const [editingBook, setEditingBook] = useState<IBook | null>(null);
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('all');
   const [filterTag, setFilterTag] = useState('');
+  const [debouncedFilterTag] = useDebounce(filterTag, 400);
 
   useEffect(() => {
     checkAuth();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const checkAuth = async () => {
@@ -35,18 +47,16 @@ export default function DashboardPage() {
     }
   };
 
-  const fetchBooks = async () => {
+  const fetchBooks = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
       if (filterStatus !== 'all') params.set('status', filterStatus);
-      if (filterTag) params.set('tag', filterTag);
+      if (debouncedFilterTag) params.set('tag', debouncedFilterTag);
 
       const res = await fetch(`/api/books?${params}`);
       const data = await res.json();
-      console.log('Fetched books response:', data);
-      
-      // Handle both response formats
+
       const booksData = data.data?.books || data.books || [];
       setBooks(booksData);
     } catch (error) {
@@ -54,18 +64,27 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filterStatus, debouncedFilterTag]);
 
   useEffect(() => {
     fetchBooks();
-  }, [filterStatus, filterTag]);
+  }, [fetchBooks]);
 
-  const handleSubmit = async (data: { title: string; author: string; tags: string[]; status: BookStatus }) => {
+  const handleSubmit = useCallback(async (data: {
+    title: string;
+    author: string;
+    tags: string[];
+    status: BookStatus;
+    coverImage?: string;
+    description?: string;
+    pageCount?: number;
+    isbn?: string;
+    rating?: number;
+    review?: string;
+  }) => {
     try {
       const url = editingBook ? `/api/books/${editingBook._id}` : '/api/books';
       const method = editingBook ? 'PUT' : 'POST';
-
-      console.log('Submitting book:', { url, method, data });
 
       const res = await fetch(url, {
         method,
@@ -74,133 +93,304 @@ export default function DashboardPage() {
       });
 
       const responseData = await res.json();
-      console.log('Response:', res.status, responseData);
 
       if (res.ok) {
         setShowForm(false);
         setEditingBook(null);
         fetchBooks();
       } else {
-        console.error('Error saving book:', responseData);
         alert(responseData.error || 'Failed to save book');
       }
     } catch (error) {
       console.error('Failed to save book:', error);
-      alert('Network error. Check console for details.');
+      alert('Network error. Please try again.');
     }
-  };
+  }, [editingBook, fetchBooks]);
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this book?')) return;
-
+  const handleDelete = useCallback(async (id: string) => {
+    if (!confirm('Remove this book from your library?')) return;
     try {
       const res = await fetch(`/api/books/${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        fetchBooks();
-      }
+      if (res.ok) fetchBooks();
     } catch (error) {
       console.error('Failed to delete book:', error);
     }
-  };
+  }, [fetchBooks]);
 
-  const handleEdit = (book: IBook) => {
+  const handleEdit = useCallback((book: IBook) => {
     setEditingBook(book);
     setShowForm(true);
-  };
+  }, []);
 
-  const stats = {
+  const stats = useMemo(() => ({
     total: books.length,
     wantToRead: books.filter((b) => b.status === 'want_to_read').length,
     reading: books.filter((b) => b.status === 'reading').length,
     completed: books.filter((b) => b.status === 'completed').length,
-  };
+  }), [books]);
 
   return (
-    <div className="min-h-screen bg-[var(--background)]">
+    <div
+      style={{
+        minHeight: '100vh',
+        background: 'var(--cream)',
+        fontFamily: 'var(--font-body)',
+      }}
+    >
       <Navbar />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Stats */}
-        <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div className="rounded-lg bg-[var(--card-bg)] p-4 text-center shadow-sm border border-[var(--card-border)]">
-            <p className="text-2xl font-bold text-[var(--foreground)]">{stats.total}</p>
-            <p className="text-sm text-[var(--muted)]">Total Books</p>
+      <main
+        style={{
+          maxWidth: '80rem',
+          margin: '0 auto',
+          padding: 'clamp(1.5rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem)',
+        }}
+      >
+        {/* ── Page header ──────────────────────────── */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
+            marginBottom: '2rem',
+            flexWrap: 'wrap',
+            gap: '1rem',
+          }}
+        >
+          <div>
+            <p
+              style={{
+                fontSize: '0.7rem',
+                fontWeight: 600,
+                letterSpacing: '0.2em',
+                textTransform: 'uppercase',
+                color: 'var(--amber)',
+                marginBottom: '0.375rem',
+              }}
+            >
+              My Collection
+            </p>
+            <h1
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'clamp(1.5rem, 3vw, 2.25rem)',
+                fontWeight: 700,
+                color: 'var(--navy)',
+                lineHeight: 1.15,
+              }}
+            >
+              Your Library
+            </h1>
           </div>
-          <div className="rounded-lg bg-[var(--card-bg)] p-4 text-center shadow-sm border border-[var(--card-border)]">
-            <p className="text-2xl font-bold text-[var(--muted)]">{stats.wantToRead}</p>
-            <p className="text-sm text-[var(--muted)]">Want to Read</p>
-          </div>
-          <div className="rounded-lg bg-[var(--card-bg)] p-4 text-center shadow-sm border border-[var(--card-border)]">
-            <p className="text-2xl font-bold text-blue-400">{stats.reading}</p>
-            <p className="text-sm text-[var(--muted)]">Reading</p>
-          </div>
-          <div className="rounded-lg bg-[var(--card-bg)] p-4 text-center shadow-sm border border-[var(--card-border)]">
-            <p className="text-2xl font-bold text-green-400">{stats.completed}</p>
-            <p className="text-sm text-[var(--muted)]">Completed</p>
-          </div>
+
+          <button
+            onClick={() => {
+              setEditingBook(null);
+              setShowForm(true);
+            }}
+            className="btn-primary"
+            style={{ fontSize: '0.875rem', padding: '0.625rem 1.375rem' }}
+          >
+            + Add Book
+          </button>
         </div>
 
-        {/* Filters */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex gap-2">
-            {(['all', 'want_to_read', 'reading', 'completed'] as FilterStatus[]).map((status) => (
-              <button
-                key={status}
-                onClick={() => setFilterStatus(status)}
-                className={`rounded-full px-3 py-1 text-sm font-medium transition ${
-                  filterStatus === status
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-[var(--card-bg)] text-[var(--muted)] hover:bg-[var(--card-border)] border border-[var(--card-border)]'
-                }`}
+        {/* ── Stats grid ───────────────────────────── */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(10rem, 1fr))',
+            gap: '1rem',
+            marginBottom: '2rem',
+          }}
+        >
+          {[
+            {
+              value: stats.total,
+              label: 'Total Books',
+              accent: 'var(--navy)',
+              border: 'var(--navy)',
+            },
+            {
+              value: stats.wantToRead,
+              label: 'Want to Read',
+              accent: 'var(--status-want-border)',
+              border: 'var(--status-want-border)',
+            },
+            {
+              value: stats.reading,
+              label: 'Reading',
+              accent: 'var(--teal-light)',
+              border: 'var(--teal-light)',
+            },
+            {
+              value: stats.completed,
+              label: 'Completed',
+              accent: 'var(--sage)',
+              border: 'var(--sage)',
+            },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="card"
+              style={{
+                padding: '1.25rem 1.5rem',
+                borderBottom: `3px solid ${stat.border}`,
+                textAlign: 'center',
+              }}
+            >
+              <p
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '2rem',
+                  fontWeight: 700,
+                  color: stat.accent,
+                  lineHeight: 1,
+                  marginBottom: '0.375rem',
+                }}
               >
-                {status === 'all' ? 'All' : status.replace('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase())}
-              </button>
-            ))}
+                {stat.value}
+              </p>
+              <p
+                style={{
+                  fontSize: '0.75rem',
+                  color: 'var(--muted)',
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  fontWeight: 500,
+                }}
+              >
+                {stat.label}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* ── Filters ──────────────────────────────── */}
+        <div className="dashboard-filters">
+          {/* Status pills */}
+          <div style={{ display: 'flex', gap: '0.375rem', flexWrap: 'wrap' }}>
+            {filterLabels.map(({ value, label }) => {
+              const active = filterStatus === value;
+              return (
+                <button
+                  key={value}
+                  onClick={() => setFilterStatus(value)}
+                  style={{
+                    padding: '0.375rem 0.875rem',
+                    border: 'none',
+                    background: 'transparent',
+                    cursor: 'pointer',
+                    fontSize: '0.875rem',
+                    fontFamily: 'var(--font-body)',
+                    fontWeight: active ? 600 : 400,
+                    color: active ? 'var(--amber)' : 'var(--muted)',
+                    borderBottom: active ? '2px solid var(--amber)' : '2px solid transparent',
+                    borderRadius: '0',
+                    transition: 'all 0.15s ease',
+                    paddingBottom: '0.4rem',
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
 
+          {/* Tag filter */}
           <input
             type="text"
-            placeholder="Filter by tag..."
+            placeholder="Search by tag…"
             value={filterTag}
             onChange={(e) => setFilterTag(e.target.value)}
-            className="rounded-md border border-[var(--card-border)] bg-[var(--input-bg)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)]"
+            className="input-base dashboard-tag-filter"
+            style={{ fontSize: '0.875rem', padding: '0.5rem 0.875rem' }}
           />
         </div>
 
-        {/* Add Book Button */}
-        <button
-          onClick={() => {
-            setEditingBook(null);
-            setShowForm(true);
-          }}
-          className="mb-6 rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-        >
-          + Add Book
-        </button>
-
-        {/* Book Form Modal */}
-        {showForm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-            <div className="w-full max-w-md">
-              <BookForm
-                book={editingBook}
-                onSubmit={handleSubmit}
-                onCancel={() => {
-                  setShowForm(false);
-                  setEditingBook(null);
-                }}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Book List */}
+        {/* ── Book Grid ────────────────────────────── */}
         {loading ? (
-          <p className="text-center text-[var(--muted)]">Loading...</p>
+          /* Skeleton */
+          <div
+            style={{
+              display: 'grid',
+              gap: '1rem',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+            }}
+          >
+            {[...Array(6)].map((_, i) => (
+              <div
+                key={i}
+                style={{
+                  height: '9rem',
+                  borderRadius: 'var(--radius-md)',
+                  overflow: 'hidden',
+                  display: 'flex',
+                }}
+              >
+                <div
+                  style={{
+                    width: '4px',
+                    background: 'var(--cream-border)',
+                    flexShrink: 0,
+                  }}
+                />
+                <div
+                  className="skeleton"
+                  style={{ flex: 1, animationDelay: `${i * 0.12}s` }}
+                />
+              </div>
+            ))}
+          </div>
         ) : books.length === 0 ? (
-          <p className="text-center text-[var(--muted)]">No books yet. Add your first book!</p>
+          /* Empty state */
+          <div
+            style={{
+              textAlign: 'center',
+              padding: 'clamp(3rem, 8vw, 6rem) 2rem',
+            }}
+          >
+            <p
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontStyle: 'italic',
+                fontSize: 'clamp(1.25rem, 2.5vw, 1.75rem)',
+                color: 'var(--muted)',
+                marginBottom: '1.25rem',
+                lineHeight: 1.5,
+              }}
+            >
+              &ldquo;A room without books is like a body without a soul.&rdquo;
+            </p>
+            <p
+              style={{
+                fontSize: '0.8125rem',
+                color: 'var(--muted-light)',
+                marginBottom: '2rem',
+              }}
+            >
+              {filterStatus !== 'all' || debouncedFilterTag
+                ? 'No books match your current filters.'
+                : 'Your library is empty. Add your first book to begin.'}
+            </p>
+            {filterStatus === 'all' && !debouncedFilterTag && (
+              <button
+                onClick={() => setShowForm(true)}
+                className="btn-primary"
+                style={{ fontSize: '0.875rem' }}
+              >
+                Add Your First Book
+              </button>
+            )}
+          </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            style={{
+              display: 'grid',
+              gap: '1rem',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+            }}
+          >
             {books.map((book) => (
               <BookCard
                 key={book._id.toString()}
@@ -211,7 +401,52 @@ export default function DashboardPage() {
             ))}
           </div>
         )}
+
+        {/* ── Analytics Dashboard ─────────────────────── */}
+        {!loading && books.length >= 2 && (
+          <div style={{ marginTop: '2.5rem' }}>
+            <AnalyticsDashboard books={books} />
+          </div>
+        )}
       </main>
+
+      {/* ── AI Chat Assistant ──────────────────────── */}
+      {/* <AIChatPanel /> */}{/* TODO: re-enable when Gemini API is fixed */}
+
+      {/* ── Book Form Modal ───────────────────────── */}
+      {showForm && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 50,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem',
+            background: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(4px)',
+            WebkitBackdropFilter: 'blur(4px)',
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowForm(false);
+              setEditingBook(null);
+            }
+          }}
+        >
+          <div className="animate-scale-in">
+            <BookForm
+              book={editingBook}
+              onSubmit={handleSubmit}
+              onCancel={() => {
+                setShowForm(false);
+                setEditingBook(null);
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
