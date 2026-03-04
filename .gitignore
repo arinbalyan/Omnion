@@ -24,3 +24,4 @@ Thumbs.db
 .opencode
 AGENTS.md
 .gemini
+*.tsbuildinfo
